@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
+import plotly.express as px
 
 # 1. Konfigurasi Halaman (Agar melebar penuh & memiliki ikon tab)
 st.set_page_config(
@@ -70,22 +71,53 @@ if menu == "🏠 Home":
         
     st.divider()
     
-    # Dua Kolom Informasi Latar Belakang
-    c1, c2 = st.columns(2)
+    # Dua Kolom Bawah: Kiri (Latar Belakang & Tujuan), Kanan (Donut Chart)
+    c1, c2 = st.columns([1.2, 1])
+    
     with c1:
-        st.markdown("### 📌 Latar Belakang")
+        st.markdown("### 📖 Latar Belakang")
         st.write(
-            "Perubahan cuaca di wilayah Kota Soe memengaruhi aktivitas pertanian, transportasi, "
-            "dan kegiatan masyarakat sehari-hari. Sistem ini memanfaatkan data historis cuaca "
-            "untuk memprediksi kondisi cuaca secara cepat dan akurat."
+            "Kota Soe merupakan ibu kota Kabupaten Timor Tengah Selatan (TTS), "
+            "Provinsi Nusa Tenggara Timur, yang terletak di wilayah pegunungan Pulau Timor. "
+            "Karakteristik topografi dataran tinggi membuat perubahan suhu udara, kelembapan, "
+            "serta intensitas curah hujan harian di wilayah ini sangat dinamis dibandingkan "
+            "daerah pesisir NTT lainnya."
         )
-    with c2:
+        
+        st.write("")
         st.markdown("### 🎯 Tujuan Sistem")
-        st.write(
-            "Membantu pengguna mendapatkan gambaran kondisi cuaca berdasarkan parameter "
-            "meteorologi seperti suhu, kelembapan, dan kecepatan angin menggunakan algoritma "
-            "Random Forest Classifier."
+        st.markdown("""
+        * 🔍 **Eksplorasi Data:** Menganalisis pola cuaca historis harian Kota Soe tahun 2021–2026.
+        * ⚙️ **Pemodelan:** Membangun model klasifikasi kondisi cuaca (*Cerah, Berawan, Hujan*).
+        * 🔮 **Prediksi:** Menyediakan simulasi prediksi cuaca interaktif berdasarkan parameter meteorologi.
+        """)
+        
+    with c2:
+        st.markdown("### 🌦️ Ringkasan Kondisi Cuaca Soe")
+        
+        kolom_target = df_cuaca.columns[-1]
+        hitung_cuaca = df_cuaca[kolom_target].value_counts().reset_index()
+        hitung_cuaca.columns = ["Kondisi", "Jumlah"]
+        
+        fig = px.pie(
+            hitung_cuaca,
+            values="Jumlah",
+            names="Kondisi",
+            hole=0.45,
+            color="Kondisi",
+            color_discrete_map={
+                "Cerah": "#F4A900",
+                "Hujan": "#29B5E8",
+                "Berawan": "#9099A2"
+            }
         )
+        fig.update_traces(textposition="inside", textinfo="percent")
+        fig.update_layout(
+            margin=dict(t=20, b=20, l=10, r=10),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+        st.plotly_chart(fig, use_container_width=True)
 
 elif menu == "📊 Dataset":
     st.title("📊 Dataset Cuaca Kota Soe")
