@@ -1,0 +1,7 @@
+,precision,recall,f1-score,support
+Berawan,1.0,1.0,1.0,100.0
+Cerah,1.0,1.0,1.0,182.0
+Hujan,1.0,1.0,1.0,149.0
+accuracy,1.0,1.0,1.0,1.0
+macro avg,1.0,1.0,1.0,431.0
+weighted avg,1.0,1.0,1.0,431.0
